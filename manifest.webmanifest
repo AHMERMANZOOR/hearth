@@ -1,0 +1,18 @@
+{
+  "name": "Hearth — Winter Emergency Companion",
+  "short_name": "Hearth",
+  "description": "Live winter risk, a power-outage Warmth Clock, a storm prep timeline, an emergency kit, offline first aid, and a community hazard map — built to keep working when the storm knocks out your connection.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1b26",
+  "theme_color": "#0f1b26",
+  "categories": ["weather", "health", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

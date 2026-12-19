@@ -1,0 +1,91 @@
+1
+00:00:01,000 --> 00:00:04,340
+When a winter storm knocks out the power, the clock starts ticking.
+
+2
+00:00:04,400 --> 00:00:08,560
+Hearth is a winter emergency companion that keeps working when the internet doesn't.
+
+3
+00:00:09,230 --> 00:00:14,080
+It starts with live local conditions: wind chill, and a plain-language risk level.
+
+4
+00:00:14,140 --> 00:00:15,790
+Plus a seven-day forecast.
+
+5
+00:00:16,230 --> 00:00:23,210
+If the heat goes out, the Warmth Clock estimates how long your home stays above sixty, fifty, and forty degrees.
+
+6
+00:00:23,270 --> 00:00:27,470
+It uses the hourly forecast, your indoor temperature, and your home type.
+
+7
+00:00:27,950 --> 00:00:32,980
+Before the freeze scans the next seven days for dangerous wind chill, ice, and snow.
+
+8
+00:00:33,040 --> 00:00:38,170
+Then it turns them into a timed checklist — using your kit, and the neighbors you haven't checked on.
+
+9
+00:00:38,590 --> 00:00:42,020
+Neighbors stay private on your device, with one-tap Call and Text.
+
+10
+00:00:42,080 --> 00:00:45,640
+Anyone not checked on in twenty-four hours gets flagged as overdue.
+
+11
+00:00:46,210 --> 00:00:50,540
+Build a kit for home, car, and pets — and check items off as you pack.
+
+12
+00:00:50,600 --> 00:00:53,270
+Your progress is saved right on this device.
+
+13
+00:00:53,750 --> 00:01:00,230
+First aid cards give calm, step-by-step guidance for hypothermia, frostbite, and carbon monoxide.
+
+14
+00:01:00,290 --> 00:01:01,620
+It all works offline.
+
+15
+00:01:02,100 --> 00:01:06,440
+See what neighbors are reporting — ice, downed lines, or a warming center.
+
+16
+00:01:06,500 --> 00:01:08,240
+Add your own pin in seconds.
+
+17
+00:01:08,760 --> 00:01:13,860
+And when the power is already out, Emergency mode gives you giant, offline buttons.
+
+18
+00:01:13,920 --> 00:01:18,780
+Call 911, open first aid, find warming places, or check your kit.
+
+19
+00:01:20,600 --> 00:01:22,190
+Everything you need is cached.
+
+20
+00:01:22,250 --> 00:01:26,940
+Hearth still opens with no connection — using the last saved forecast and alerts.
+
+21
+00:01:27,660 --> 00:01:28,240
+Hearth.
+
+22
+00:01:28,440 --> 00:01:30,020
+Winter emergency companion.
+
+23
+00:01:30,220 --> 00:01:32,380
+Built for Hackstead: Winterfest.

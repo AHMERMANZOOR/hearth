@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hearth — Winter Emergency Companion</title>
+  <meta name="description" content="Live winter risk, a power-outage Warmth Clock, a storm prep timeline, an emergency kit, offline first aid, and a community hazard map — built to keep working when the storm knocks out your connection.">
+  <meta name="theme-color" content="#0f1b26">
+  <meta property="og:title" content="Hearth — Winter Emergency Companion">
+  <meta property="og:description" content="Live winter risk, a power-outage Warmth Clock, storm prep, an emergency kit, offline first aid, and a hazard map that keep working when the power and internet don't.">
+  <meta property="og:type" content="website">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="Hearth">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/weather.js"></script>
+  <script defer src="js/kit.js"></script>
+  <script defer src="js/firstaid.js"></script>
+  <script defer src="js/hazards.js"></script>
+  <script defer src="js/neighbors.js"></script>
+  <script defer src="js/warmth.js"></script>
+  <script defer src="js/prep.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="#home" aria-label="Hearth home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <rect width="64" height="64" rx="16" fill="#13222f"/>
+          <path d="M32 12c4.2 7.7 3.7 11.5 3.7 15.2 0 2.2 2.7 3 4.2 1 1.2-1.6 1.5-3.4 1.5-5 3.2 4.2 5 9.5 5 14 0 9.2-6.5 14.7-14.4 14.7S17.6 46.4 17.6 37.2c0-6.7 3.7-13 9.4-17.7-.7 3.5-.2 6.5 1.2 8.2 1.7 2 3.2.2 3.2-2.7 0-3.5-.2-8.2.6-13z" fill="#f97316"/>
+          <path d="M32 26.7c2.5 4.5 2.2 6.7 2.2 9 0 1.5 1.7 2 2.7.5.8-1 1-2 1-3 2 2.7 3 5.7 3 8.2 0 5.5-3.7 9-9 9s-9-3.5-9-9c0-4 2.2-7.7 5.7-10.7-.5 2.2-.2 4 .7 5.2 1 1.2 2 .2 2-1.7 0-2.2-.2-5 .7-7.5z" fill="#fbbf24"/>
+        </svg>
+        <span>
+          <span class="brand-name">Hearth</span>
+          <span class="brand-tag">Winter emergency companion</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <button class="unit-btn" id="unit-toggle" type="button" aria-label="Switch to Celsius">°F</button>
+        <button class="emergency-btn" id="emergency-open" type="button">🚨 <span>Emergency</span></button>
+      </div>
+    </div>
+
+    <nav class="tabs wrap" role="tablist" aria-label="Sections">
+      <button role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" tabindex="0" data-tab="home"><span aria-hidden="true">🏠</span> Home</button>
+      <button role="tab" id="tab-kit" aria-controls="panel-kit" aria-selected="false" tabindex="-1" data-tab="kit"><span aria-hidden="true">🎒</span> Kit</button>
+      <button role="tab" id="tab-firstaid" aria-controls="panel-firstaid" aria-selected="false" tabindex="-1" data-tab="firstaid"><span aria-hidden="true">🩹</span> First aid</button>
+      <button role="tab" id="tab-map" aria-controls="panel-map" aria-selected="false" tabindex="-1" data-tab="map"><span aria-hidden="true">🗺️</span> Map</button>
+      <button role="tab" id="tab-neighbors" aria-controls="panel-neighbors" aria-selected="false" tabindex="-1" data-tab="neighbors"><span aria-hidden="true">👥</span> Neighbors</button>
+    </nav>
+  </header>
+
+  <div class="offline-banner" id="offline-banner" hidden>
+    You’re offline — live weather and alerts are paused. Your kit, first aid, Warmth Clock, and saved reports still work.
+  </div>
+
+  <div class="install-banner wrap" id="install-banner" hidden>
+    <span id="install-text">Install Hearth on this device — full screen and ready offline.</span>
+    <span class="install-actions">
+      <button class="install-btn" id="install-btn" type="button" hidden>📲 Install Hearth</button>
+      <button class="install-dismiss" id="install-dismiss" type="button">Not now</button>
+    </span>
+  </div>
+
+  <main id="main" class="wrap">
+    <!-- ================= HOME ================= -->
+    <section id="panel-home" class="tab-panel" role="tabpanel" aria-labelledby="tab-home" tabindex="0">
+      <h1 class="sr-only">Winter emergency dashboard</h1>
+
+      <div class="home-grid">
+        <article class="card current-card">
+          <div class="loc-row">
+            <button class="loc-btn" id="loc-btn" type="button" aria-expanded="false" aria-controls="loc-panel">
+              <span aria-hidden="true">📍</span> <span id="loc-name">Boston, MA</span> <span aria-hidden="true">▾</span>
+            </button>
+            <span class="chip chip-demo" id="demo-chip">Demo location</span>
+          </div>
+
+          <div class="loc-panel" id="loc-panel" hidden>
+            <form id="loc-form" autocomplete="off">
+              <label class="sr-only" for="city-input">Search for your city</label>
+              <input id="city-input" type="search" placeholder="Search your city…" autocomplete="off">
+              <button class="loc-search-btn" type="submit">Search</button>
+            </form>
+            <button class="geo-btn" id="geo-btn" type="button">📍 Use my location</button>
+            <ul class="city-results" id="city-results"></ul>
+          </div>
+
+          <div class="current-main">
+            <div class="temp-wrap"><span id="cur-temp">–</span><span class="deg">°</span></div>
+            <div class="cond-wrap">
+              <span class="cond-icon" id="cur-icon" aria-hidden="true">❄️</span>
+              <span id="cur-cond">Loading weather…</span>
+            </div>
+          </div>
+          <p class="feels">Feels like <strong id="cur-feels">–</strong> · Wind <strong id="cur-wind">–</strong></p>
+          <div class="meta-row">
+            <span id="travel-chip" class="travel-chip" hidden></span>
+            <span id="cur-updated">Updated –</span>
+            <button class="refresh-btn" id="weather-refresh" type="button" aria-label="Refresh weather" title="Refresh weather">↻</button>
+          </div>
+        </article>
+
+        <article class="card risk-card risk-low" id="risk-card" aria-live="polite">
+          <div class="risk-head">
+            <span class="risk-title">Winter risk</span>
+            <span class="risk-badge" id="risk-badge">LOW</span>
+          </div>
+          <h2 class="risk-level" id="risk-level">Checking conditions…</h2>
+          <p class="risk-msg" id="risk-msg">Loading the latest wind chill and frostbite risk.</p>
+          <div class="risk-gauge" aria-hidden="true">
+            <div class="risk-gauge-track">
+              <div class="risk-gauge-marker" id="risk-marker"></div>
+            </div>
+            <div class="risk-gauge-labels"><span>Low</span><span>Extreme</span></div>
+          </div>
+          <p class="risk-foot" id="risk-foot">Wind chill –</p>
+        </article>
+      </div>
+
+      <div class="alerts" id="alerts" hidden></div>
+
+      <section class="card forecast-card" aria-label="7-day forecast">
+        <div class="forecast-title">7-day forecast</div>
+        <div class="forecast-strip" id="forecast-strip"></div>
+      </section>
+
+      <section class="card warmth-card" id="warmth-card" aria-labelledby="warmth-title">
+        <div class="warmth-head">
+          <div>
+            <p class="eyebrow">If the power goes out</p>
+            <h2 id="warmth-title">Warmth Clock</h2>
+            <p class="warmth-sub">A rough estimate of how long your home stays warm without heat — and what to do at each stage.</p>
+          </div>
+          <span class="warmth-outside" id="warmth-outside">Outside —</span>
+        </div>
+
+        <div class="warmth-body">
+          <div class="warmth-result" aria-live="polite">
+            <div class="warmth-big" id="warmth-big">–</div>
+            <p class="warmth-big-label" id="warmth-big-label">until your home reaches 50°F</p>
+            <p class="warmth-note" id="warmth-note"></p>
+          </div>
+
+          <div class="warmth-controls">
+            <label class="warmth-field" for="warmth-indoor">
+              <span class="warmth-label">Inside right now <strong id="warmth-indoor-val">68°F</strong></span>
+              <input type="range" id="warmth-indoor" min="45" max="75" step="1" value="68">
+            </label>
+            <div class="warmth-field">
+              <span class="warmth-label" id="warmth-type-label">Home type</span>
+              <div class="warmth-types" role="group" aria-labelledby="warmth-type-label">
+                <button type="button" class="wt-btn" data-wt="apartment" aria-pressed="false">Apartment</button>
+                <button type="button" class="wt-btn is-active" data-wt="house" aria-pressed="true">House</button>
+                <button type="button" class="wt-btn" data-wt="older" aria-pressed="false">Older house</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ol class="warmth-stages" id="warmth-stages"></ol>
+
+        <div class="warmth-foot">
+          <p class="warmth-disclaimer">Rough estimate using outdoor temperature and a simple heat-loss model — real homes vary. Never run a generator, grill, or stove indoors.</p>
+          <button class="btn small" type="button" data-goto="map">🔥 Warming places</button>
+        </div>
+      </section>
+
+      <section class="card prep-card" id="prep-card" aria-labelledby="prep-title">
+        <div class="prep-head">
+          <div>
+            <p class="eyebrow">Next 7 days</p>
+            <h2 id="prep-title">Before the freeze</h2>
+            <p class="prep-sub" id="prep-sub">Checking the hourly forecast…</p>
+          </div>
+          <span class="prep-badge muted" id="prep-badge">…</span>
+        </div>
+        <ul class="prep-events" id="prep-events" hidden></ul>
+        <ul class="prep-checklist" id="prep-checklist"></ul>
+        <p class="micro-note" id="prep-foot"></p>
+      </section>
+
+      <div class="quick-grid">
+        <button class="quick" type="button" data-goto="map">
+          <span class="q-ico" aria-hidden="true">🗺️</span><span>Report a hazard</span>
+        </button>
+        <button class="quick" type="button" data-goto="firstaid">
+          <span class="q-ico" aria-hidden="true">🩹</span><span>First aid</span>
+        </button>
+        <button class="quick" type="button" data-goto="kit">
+          <span class="q-ico" aria-hidden="true">🎒</span><span>Build your kit</span>
+        </button>
+        <button class="quick quick-emergency" type="button" id="quick-blackout">
+          <span class="q-ico" aria-hidden="true">🚨</span><span>Emergency mode</span>
+        </button>
+      </div>
+
+      <p class="micro-note">Live weather from Open-Meteo · US alerts from the National Weather Service. Boston is a demo location until you search for yours.</p>
+    </section>
+
+    <!-- ================= KIT ================= -->
+    <section id="panel-kit" class="tab-panel" role="tabpanel" aria-labelledby="tab-kit" tabindex="0" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Emergency kit</h1>
+          <p class="sub">Check items off as you gather them. Your progress is saved on this device.</p>
+        </div>
+        <div class="ring-wrap" aria-hidden="true">
+          <svg class="ring" viewBox="0 0 120 120">
+            <circle class="ring-track" cx="60" cy="60" r="54"></circle>
+            <circle class="ring-bar" id="ring-bar" cx="60" cy="60" r="54"></circle>
+          </svg>
+          <span class="ring-label" id="kit-pct">0%</span>
+        </div>
+      </div>
+      <p class="sr-only" id="kit-progress-text" aria-live="polite"></p>
+
+      <div class="seg" role="group" aria-label="Kit category">
+        <button class="seg-btn is-active" type="button" data-kit-cat="home" aria-pressed="true">Home</button>
+        <button class="seg-btn" type="button" data-kit-cat="car" aria-pressed="false">Car</button>
+        <button class="seg-btn" type="button" data-kit-cat="pets" aria-pressed="false">Pets</button>
+      </div>
+
+      <div class="kit-list" id="kit-list"></div>
+
+      <div class="row-actions">
+        <button class="btn" type="button" id="kit-print">🖨️ Print list</button>
+        <button class="btn ghost" type="button" id="kit-reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- ================= FIRST AID ================= -->
+    <section id="panel-firstaid" class="tab-panel" role="tabpanel" aria-labelledby="tab-firstaid" tabindex="0" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>First aid &amp; safety</h1>
+          <p class="sub">Big steps for big moments. If life is at risk, call 911 first.</p>
+        </div>
+      </div>
+      <div class="disclaimer">⚠️ Educational information only — not medical advice. In a real emergency, call 911.</div>
+      <div class="fa-list" id="firstaid-list"></div>
+    </section>
+
+    <!-- ================= MAP ================= -->
+    <section id="panel-map" class="tab-panel" role="tabpanel" aria-labelledby="tab-map" tabindex="0" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Hazard map</h1>
+          <p class="sub">See what neighbors are reporting. Add a pin to warn others.</p>
+        </div>
+        <button class="btn primary" type="button" id="report-open">➕ Report a hazard</button>
+      </div>
+
+      <p class="map-note" id="map-offline-note" hidden>Map tiles need internet — the reports below still work offline.</p>
+
+      <div id="map" class="map" aria-label="Community hazard map"></div>
+
+      <form class="card report-form" id="report-form" hidden>
+        <h2>New report</h2>
+        <label>What’s happening?
+          <select id="report-type" required></select>
+        </label>
+        <label>Details (optional)
+          <textarea id="report-note" rows="2" maxlength="140" placeholder="e.g. Sheet ice by the bus stop"></textarea>
+        </label>
+        <p class="hint">The pin drops at the center of the map. Drag the map to adjust.</p>
+        <div class="row-actions">
+          <button class="btn primary" type="submit">Add report</button>
+          <button class="btn ghost" type="button" id="report-cancel">Cancel</button>
+        </div>
+      </form>
+
+      <h2 class="list-title">Recent reports</h2>
+      <ul class="hazard-list" id="hazard-list"></ul>
+      <p class="micro-note">Reports marked “Example” are demo data. In this prototype, reports are saved on your device only.</p>
+    </section>
+
+    <!-- ================= NEIGHBORS ================= -->
+    <section id="panel-neighbors" class="tab-panel" role="tabpanel" aria-labelledby="tab-neighbors" tabindex="0" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Neighbor check-ins</h1>
+          <p class="sub">Keep a private list of people to check on during a storm. Call or text in one tap — names, numbers, and notes stay on this device.</p>
+        </div>
+      </div>
+
+      <form class="card neighbor-form" id="neighbor-form">
+        <label for="neighbor-name">Name or initials
+          <input id="neighbor-name" type="text" maxlength="40" required placeholder="e.g. Mrs. Alvarez">
+        </label>
+        <label for="neighbor-phone">Phone (optional)
+          <input id="neighbor-phone" type="tel" inputmode="tel" maxlength="24" placeholder="e.g. 555-0134">
+        </label>
+        <label for="neighbor-note">Note (optional)
+          <input id="neighbor-note" type="text" maxlength="80" placeholder="e.g. Lives alone, takes insulin">
+        </label>
+        <button class="btn primary" type="submit">Add person</button>
+      </form>
+
+      <ul class="neighbor-list" id="neighbor-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>Hearth</strong> — a Hackstead: Winterfest project. Educational only; call 911 in a real emergency. <span id="year">2026</span></p>
+      <p class="micro">Weather: Open-Meteo · Alerts: NWS · Map: OpenStreetMap · <span id="sw-status">Checking offline support…</span></p>
+    </div>
+  </footer>
+
+  <!-- Emergency / blackout mode -->
+  <div class="blackout" id="blackout" role="dialog" aria-modal="true" aria-labelledby="blackout-title" hidden>
+    <div class="blackout-inner">
+      <div id="blackout-home">
+        <p class="blackout-eyebrow">Works offline</p>
+        <h1 id="blackout-title">Emergency mode</h1>
+        <div class="blackout-grid">
+          <a class="bo-btn bo-call" href="tel:911"><span class="bo-ico" aria-hidden="true">📞</span><span>Call 911</span></a>
+          <button class="bo-btn" id="bo-warmth" type="button"><span class="bo-ico" aria-hidden="true">🕯️</span><span>Warmth Clock</span></button>
+          <button class="bo-btn" type="button" data-goto="firstaid"><span class="bo-ico" aria-hidden="true">🩹</span><span>First aid</span></button>
+          <button class="bo-btn" id="bo-warming" type="button"><span class="bo-ico" aria-hidden="true">🔥</span><span>Warming places</span></button>
+          <button class="bo-btn" type="button" data-goto="kit"><span class="bo-ico" aria-hidden="true">🎒</span><span>My kit</span></button>
+          <button class="bo-btn" type="button" data-goto="map"><span class="bo-ico" aria-hidden="true">➕</span><span>Report hazard</span></button>
+        </div>
+      </div>
+
+      <div class="bo-panel" id="blackout-warming" tabindex="-1" hidden>
+        <p class="blackout-eyebrow">Works offline</p>
+        <h1 id="bo-warming-title">Warming places</h1>
+        <p class="bo-panel-sub" id="blackout-warming-loc"></p>
+        <ul class="bo-warming-list" id="blackout-warming-list"></ul>
+        <div class="bo-panel-actions">
+          <button class="bo-mini primary" type="button" data-goto="map">Open map</button>
+          <button class="bo-mini" id="bo-warming-back" type="button">Back</button>
+        </div>
+        <p class="bo-panel-note">This list works offline. Map tiles need internet.</p>
+      </div>
+
+      <button class="bo-close" id="blackout-close" type="button">Exit emergency mode</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="wrap">
+      <p class="disclaimer">Hearth needs JavaScript for live weather, saved checklists, and the map. In an emergency, call 911.</p>
+    </div>
+  </noscript>
+</body>
+</html>
